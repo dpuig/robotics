@@ -1,0 +1,15 @@
+# ROS2 workspace ignoring
+ros2_ws/build/
+ros2_ws/install/
+ros2_ws/log/
+
+# Python ignoring
+__pycache__/
+*.pyc
+
+# IDE/System ignoring
+.DS_Store
+.vscode/
+
+# Ignore large downloaded model files
+*.pt
