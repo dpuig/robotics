@@ -1,8 +1,10 @@
-# RoArm-M2-S Teleoperation & Vision Pipeline
+# RoArm-M2-S — Teleoperation & VLM Agent
 
-Custom, high-performance control scripts for the **Waveshare RoArm-M2-S** 4-DoF robotic arm.
+Control stack for the **Waveshare RoArm-M2-S** 4-DoF robotic arm.
 
-Direct ESP32 serial control — no ROS2 required. Buttery-smooth, video-game-style responsiveness.
+Two modes: **manual** (Xbox / YOLO visual servoing) and **autonomous** (VLM agent — give it a task in plain English, it figures out the arm movements).
+
+Direct ESP32 serial control — no ROS2 required.
 
 ---
 
@@ -30,7 +32,21 @@ with RoArmController("/dev/cu.usbserial-0001") as arm:  # or /dev/ttyUSB0 on Lin
 
 ---
 
-## Scripts Overview
+## VLM Agent (macOS)
+
+Autonomous arm control via local vision-language model. No training required.
+
+```bash
+python3 macos/agent/agent.py "pick up the red cup"
+python3 macos/agent/agent.py --interactive
+python3 macos/agent/agent.py --dry-run --no-arm "describe the scene"
+```
+
+See [`macos/agent/README.md`](macos/agent/README.md) for full setup and usage.
+
+---
+
+## Manual Control Scripts
 
 | Script | Description |
 |---|---|
