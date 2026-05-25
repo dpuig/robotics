@@ -316,15 +316,35 @@ def main():
 
     # ── Check Ollama + model ──────────────────────────────────────────────────
     try:
-        models = [m["name"] for m in ollama.list()["models"]]
-        # Match by prefix (qwen2.5-vl:7b might appear as qwen2.5-vl:7b-instruct-q4_K_M etc.)
-        matched = [m for m in models if m.startswith(VLM_MODEL.split(":")[0])]
+        list_resp = ollama.list()
+        models_raw = list_resp.models if hasattr(list_resp, "models") else list_resp.get("models", [])
+        models = []
+        for m in models_raw:
+            if hasattr(m, "model"):
+                models.append(m.model)
+            elif hasattr(m, "name"):
+                models.append(m.name)
+            elif isinstance(m, dict):
+                models.append(m.get("model") or m.get("name") or "")
+            else:
+                models.append(str(m))
+
+        # Normalize names to support variants (e.g., qwen2.5-vl and qwen2.5vl)
+        def normalize(name):
+            return name.lower().replace("-", "").replace("_", "")
+
+        target_prefix = normalize(VLM_MODEL.split(":")[0])
+        matched = [m for m in models if normalize(m).startswith(target_prefix)]
+
         if not matched:
             print(YELLOW(f"[WARN] Model '{VLM_MODEL}' not found in Ollama."))
             print(f"  Pull it: ollama pull {VLM_MODEL}")
             print(f"  Available: {', '.join(models[:5])}")
             sys.exit(1)
-        print(DIM(f"  ✓ Model available: {matched[0]}"))
+        
+        # Use the exact model name found in Ollama
+        VLM_MODEL = matched[0]
+        print(DIM(f"  ✓ Model available: {VLM_MODEL}"))
     except Exception as e:
         print(RED(f"[ERROR] Cannot reach Ollama: {e}"))
         print("  Start it: ollama serve")
